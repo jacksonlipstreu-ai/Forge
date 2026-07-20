@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forge 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      #viewportTools{position:absolute;top:15px;left:50%;transform:translateX(-50%);display:flex;background:#171a22ef;border:1px solid #303643;border-radius:5px;padding:3px;gap:2px}
+      #viewportTools button{background:transparent;border:0;border-radius:3px;padding:6px 8px;font-size:10px;color:#8d94a5}
+      #viewportTools button.active{background:#303743;color:#b7f341}.object-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}.object-actions button{background:#242a34;padding:7px}
+      #scaleHandles i{position:absolute;width:14px;height:14px;border-radius:50%;background:#ff6675;border:2px solid #fff;box-shadow:0 0 10px currentColor;cursor:ew-resize;transform:translate(-50%,-50%);z-index:4}#scaleHandles i[data-axis="y"]{background:#83e85a;cursor:ns-resize}#scaleHandles i[data-axis="z"]{background:#6fb5ff;cursor:nesw-resize}#scaleHandles.rotate i{width:18px;height:18px;background:transparent!important;border-width:3px}.gizmo-label{position:absolute;top:43px;left:50%;transform:translateX(-50%);font:10px 'DM Mono';color:#b7f341;white-space:nowrap}
+      #timeline{position:absolute;left:16px;right:16px;bottom:48px;background:#171a22ef;border:1px solid #303643;border-radius:5px;padding:8px;display:flex;align-items:center;gap:7px;font:10px 'DM Mono';z-index:3}#timeline button{padding:6px 8px;font-size:10px}#timeline label{display:flex;align-items:center;gap:7px;color:#aeb5c2;flex:1}#timeline input{width:100%;accent-color:#b7f341}#timeline output{width:33px;color:#b7f341}#keyframeInfo{color:#8d94a5;min-width:150px;text-align:right}
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header>
+        <div class="brand"><span class="brand-mark">F</span> FORGE <small>3D STUDIO</small></div>
+        <div class="project-name"><span class="status-dot"></span><input id="projectName" value="Untitled Project" aria-label="Project name" /></div>
+        <div class="top-actions">
+          <button id="newProject" class="ghost">New</button>
+          <button id="saveProject" class="ghost">Save</button>
+          <button id="loadProject" class="ghost">Load</button>
+          <button id="playButton" class="play"><span>▶</span> Play</button>
+        </div>
+      </header>
+
+      <aside class="left-panel">
+        <div class="panel-heading">Scene <button id="addObject" title="Add object">+</button></div>
+        <div id="sceneTree" class="scene-tree"></div>
+        <div class="panel-heading asset-heading">Quick Spawn</div>
+        <div class="spawn-grid">
+          <button data-spawn="car"><i>🚗</i>Car</button>
+          <button data-spawn="cube"><i>◇</i>Cube</button>
+          <button data-spawn="sphere"><i>●</i>Sphere</button>
+          <button data-spawn="building"><i>▥</i>Building</button>
+          <button data-spawn="tree"><i>♣</i>Tree</button>
+          <button data-spawn="light"><i>☀</i>Light</button>
+        </div>
+        <div class="custom-spawn">
+          <label for="customType">Spawn anything</label>
+          <div><input id="customType" placeholder="e.g. rocket, house..." /><button id="customSpawn">+</button></div>
+        </div>
+      </aside>
+
+      <main id="viewport"><div id="hud">EDITOR MODE</div><div id="viewportTools"><button id="toolMove" class="active">↔ Move</button><button id="toolRotate">⟳ Rotate</button><button id="toolScale">⤢ Scale</button></div><div id="scaleHandles" hidden><i data-axis="x" data-side="-1"></i><i data-axis="x" data-side="1"></i><i data-axis="y" data-side="-1"></i><i data-axis="y" data-side="1"></i><i data-axis="z" data-side="-1"></i><i data-axis="z" data-side="1"></i></div><div id="timeline"><button id="animationPlay">▶ Preview</button><button id="addKeyframe">◆ Add Keyframe</button><label>Time <input id="timelineTime" type="range" min="0" max="10" step="0.1" value="0" /><output id="timeValue">0.0s</output></label><span id="keyframeInfo">Select an object to animate</span></div><div id="hint">Select an object · W/E/R mode · Arrows edit · Right drag to orbit</div></main>
+
+      <aside class="right-panel">
+        <div class="panel-heading">Inspector</div>
+        <div id="emptyInspector" class="empty-state">Select an object<br />to edit its properties.</div>
+        <div id="inspector" hidden>
+          <label>Name<input id="objectName" /></label>
+          <label>Type<input id="objectType" disabled /></label>
+          <div class="section-label">Transform</div>
+          <div class="transform-row"><span>Position</span><input data-prop="position" data-axis="x" /><input data-prop="position" data-axis="y" /><input data-prop="position" data-axis="z" /></div>
+          <div class="transform-row"><span>Rotation</span><input data-prop="rotation" data-axis="x" /><input data-prop="rotation" data-axis="y" /><input data-prop="rotation" data-axis="z" /></div>
+          <div class="transform-row"><span>Scale</span><input data-prop="scale" data-axis="x" /><input data-prop="scale" data-axis="y" /><input data-prop="scale" data-axis="z" /></div>
+          <label>Color<input id="objectColor" type="color" /></label>
+          <label>Texture image<input id="objectTexture" type="file" accept="image/*" /></label>
+          <button id="clearTexture" class="ghost" style="width:100%;margin-top:5px;padding:5px;font-size:10px">Remove texture</button>
+          <div class="object-actions"><button id="duplicateObject">Duplicate</button><button id="resetObject">Reset</button></div>
+          <button id="deleteObject" class="danger">Delete selected object</button>
+        </div>
+        <div class="controls-card"><b>Controls</b><span>Orbit: right drag</span><span>Pan: middle drag</span><span>Zoom: scroll</span></div>
+      </aside>
+
+      <footer><span><kbd>DEL</kbd> delete</span><span><kbd>CTRL</kbd> + <kbd>D</kbd> duplicate</span><span><kbd>CTRL</kbd> + <kbd>S</kbd> save</span><span id="objectCount">0 objects</span><span class="footer-right">Forge Engine v0.2</span></footer>
+    </div>
+    <input id="fileInput" type="file" accept="application/json" hidden />
+    <script defer src="app.js"></script>
+  </body>
+</html>
